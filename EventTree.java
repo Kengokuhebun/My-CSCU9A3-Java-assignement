@@ -86,30 +86,31 @@ public class EventTree {
      * Searches using the same ordering as insertion.
      * Returns the matching event (or null if there is none) together with the number of
      * tree nodes examined during the search.
-     *
-     * Task 2c: nodesVisited is currently always reported as 0. Amend this method so that it
-     * reports the number of nodes examined, without changing which event it returns.
      */
     public SearchResult find(LocalDateTime startTime, String title) {
+        int nodesVisited = 0;
         Node current = root;
         while (current != null) {
+            nodesVisited++;
             int cmp = compare(startTime, title, current.event);
-            if (cmp == 0) return new SearchResult(current.event, 0);
+            if (cmp == 0) return new SearchResult(current.event, nodesVisited);
             current = cmp < 0 ? current.left : current.right;
         }
-        return new SearchResult(null, 0);
+        return new SearchResult(null, nodesVisited);
     }
 
     /**
-     * Task 2a: implement this recursively.
-     * This starter project defines an empty tree as height 0 and a one-node tree as height 1.
+     * Returns the height of the tree recursively.
+     * An empty tree has height 0 and a one-node tree has height 1.
      */
     public int height() {
-        // TODO Task 2a
-        return 0;
+        return height(root);
     }
 
-    // You will probably want a private recursive helper for height().
+    private int height(Node node) {
+        if (node == null) return 0;
+        return 1 + Math.max(height(node.left), height(node.right));
+    }
 
     public String sideways() {
         StringBuilder out = new StringBuilder();
@@ -121,10 +122,10 @@ public class EventTree {
         if (node == null) return;
         sideways(node.right, depth + 1, out);
         out.append("    ".repeat(depth))
-           .append(node.event.getStartTime().toLocalTime())
-           .append(" ")
-           .append(node.event.getTitle())
-           .append(System.lineSeparator());
+                .append(node.event.getStartTime().toLocalTime())
+                .append(" ")
+                .append(node.event.getTitle())
+                .append(System.lineSeparator());
         sideways(node.left, depth + 1, out);
     }
 

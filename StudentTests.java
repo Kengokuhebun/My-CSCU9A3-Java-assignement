@@ -4,7 +4,7 @@ import static org.junit.jupiter.api.Assertions.*;
 
 /**
  * Add your own focused tests here (or create additional test classes).
- * The examples below are deliberately incomplete.
+ * The examples below include completed checks for Tasks 1 and 2 and a placeholder for Task 5.
  */
 public class StudentTests {
 
@@ -43,10 +43,39 @@ public class StudentTests {
     }
 
     @Test
-    void exampleHeightTestToComplete() {
+    void treeHeightAndFindNodeVisitsBehaveAsExpected() {
         EventTree tree = new EventTree();
-        // TODO Task 2: add events and replace this placeholder with a meaningful assertion.
         assertEquals(0, tree.height());
+        EventTree.SearchResult emptyMiss = tree.find(LocalDateTime.of(2026, 7, 18, 12, 0), "Missing");
+        assertNull(emptyMiss.event());
+        assertEquals(0, emptyMiss.nodesVisited());
+
+        LocalDateTime t10 = LocalDateTime.of(2026, 7, 18, 10, 0);
+        LocalDateTime t09 = LocalDateTime.of(2026, 7, 18, 9, 0);
+        LocalDateTime t11 = LocalDateTime.of(2026, 7, 18, 11, 0);
+
+        FestivalEvent rootEv = new Performance("E1", "Mid", t10, 60, 100, "Stage 1", "A");
+        FestivalEvent leftEv = new Workshop("E2", "Early", t09, 60, 50, "Room 1", "B");
+        FestivalEvent rightEv = new Performance("E3", "Late", t11, 60, 120, "Stage 2", "C");
+
+        tree.add(rootEv);
+        assertEquals(1, tree.height());
+
+        tree.add(leftEv);
+        tree.add(rightEv);
+        assertEquals(2, tree.height());
+
+        EventTree.SearchResult foundRoot = tree.find(t10, "Mid");
+        assertEquals(rootEv, foundRoot.event());
+        assertEquals(1, foundRoot.nodesVisited());
+
+        EventTree.SearchResult foundRight = tree.find(t11, "Late");
+        assertEquals(rightEv, foundRight.event());
+        assertEquals(2, foundRight.nodesVisited());
+
+        EventTree.SearchResult miss = tree.find(LocalDateTime.of(2026, 7, 18, 15, 0), "Nope");
+        assertNull(miss.event());
+        assertEquals(2, miss.nodesVisited());
     }
 
     @Test
