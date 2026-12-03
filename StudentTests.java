@@ -1,10 +1,11 @@
 import org.junit.jupiter.api.Test;
 import java.time.LocalDateTime;
+import java.util.List;
 import static org.junit.jupiter.api.Assertions.*;
 
 /**
  * Add your own focused tests here (or create additional test classes).
- * The examples below include completed checks for Tasks 1 and 2 and a placeholder for Task 5.
+ * The examples below cover Tasks 1–3 and leave a placeholder for Task 5.
  */
 public class StudentTests {
 
@@ -76,6 +77,22 @@ public class StudentTests {
         EventTree.SearchResult miss = tree.find(LocalDateTime.of(2026, 7, 18, 15, 0), "Nope");
         assertNull(miss.event());
         assertEquals(2, miss.nodesVisited());
+    }
+
+    @Test
+    void scheduleCheckerHandlesSpanningAndBackToBackEvents() {
+        ScheduleChecker checker = new ScheduleChecker();
+        LocalDateTime base = LocalDateTime.of(2026, 7, 18, 12, 0);
+
+        FestivalEvent existing = new Performance("E1", "Mid Set", base.plusMinutes(30), 30, 200, "Main Stage", "Act A");
+        FestivalEvent spanningCandidate = new Performance("E2", "Long Set", base, 120, 300, "Main Stage", "Act B");
+        FestivalEvent backToBackBefore = new Workshop("E3", "Early Talk", base, 30, 50, "Main Stage", "Host C");
+        FestivalEvent backToBackAfter = new Workshop("E4", "Late Talk", base.plusHours(1), 30, 50, "Main Stage", "Host D");
+
+        assertTrue(checker.hasClash(spanningCandidate, List.of(existing)));
+        assertFalse(checker.hasClash(backToBackBefore, List.of(existing)));
+        assertFalse(checker.hasClash(backToBackAfter, List.of(existing)));
+        assertFalse(checker.hasClash(existing, List.of(existing)));
     }
 
     @Test
