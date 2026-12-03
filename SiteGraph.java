@@ -2,6 +2,8 @@ import java.util.*;
 
 /** Undirected graph representing walkable paths between festival locations. */
 public class SiteGraph {
+    public record SearchStats(SearchResult result, int maxFrontierSize) { }
+
     private final Map<String, LinkedHashSet<String>> adjacency = new LinkedHashMap<>();
 
     public void addLocation(String name) {
@@ -27,6 +29,10 @@ public class SiteGraph {
 
     /** Working BFS supplied for Task 4. */
     public SearchResult breadthFirstSearch(String start, String goal) {
+        return breadthFirstSearchStats(start, goal).result();
+    }
+
+    public SearchStats breadthFirstSearchStats(String start, String goal) {
         requireLocations(start, goal);
         Queue<String> frontier = new ArrayDeque<>();
         Map<String, String> parent = new HashMap<>();
@@ -35,24 +41,34 @@ public class SiteGraph {
 
         frontier.add(start);
         discovered.add(start);
+        int maxFrontier = frontier.size();
 
         while (!frontier.isEmpty()) {
             String current = frontier.remove();
             visitedOrder.add(current);
-            if (current.equals(goal)) return result(start, goal, parent, visitedOrder);
+            if (current.equals(goal)) {
+                return new SearchStats(result(start, goal, parent, visitedOrder), maxFrontier);
+            }
 
             for (String neighbour : adjacency.get(current)) {
                 if (discovered.add(neighbour)) {
                     parent.put(neighbour, current);
                     frontier.add(neighbour);
+                    if (frontier.size() > maxFrontier) {
+                        maxFrontier = frontier.size();
+                    }
                 }
             }
         }
-        return new SearchResult(List.of(), List.copyOf(visitedOrder));
+        return new SearchStats(new SearchResult(List.of(), List.copyOf(visitedOrder)), maxFrontier);
     }
 
     /** Working iterative DFS supplied for Task 4. */
     public SearchResult depthFirstSearch(String start, String goal) {
+        return depthFirstSearchStats(start, goal).result();
+    }
+
+    public SearchStats depthFirstSearchStats(String start, String goal) {
         requireLocations(start, goal);
         Deque<String> frontier = new ArrayDeque<>();
         Map<String, String> parent = new HashMap<>();
@@ -61,11 +77,14 @@ public class SiteGraph {
 
         frontier.push(start);
         discovered.add(start);
+        int maxFrontier = frontier.size();
 
         while (!frontier.isEmpty()) {
             String current = frontier.pop();
             visitedOrder.add(current);
-            if (current.equals(goal)) return result(start, goal, parent, visitedOrder);
+            if (current.equals(goal)) {
+                return new SearchStats(result(start, goal, parent, visitedOrder), maxFrontier);
+            }
 
             // Reverse so the first-added neighbour is explored first in this stack implementation.
             List<String> neighbours = new ArrayList<>(adjacency.get(current));
@@ -74,10 +93,13 @@ public class SiteGraph {
                 if (discovered.add(neighbour)) {
                     parent.put(neighbour, current);
                     frontier.push(neighbour);
+                    if (frontier.size() > maxFrontier) {
+                        maxFrontier = frontier.size();
+                    }
                 }
             }
         }
-        return new SearchResult(List.of(), List.copyOf(visitedOrder));
+        return new SearchStats(new SearchResult(List.of(), List.copyOf(visitedOrder)), maxFrontier);
     }
 
     private SearchResult result(String start, String goal, Map<String, String> parent,

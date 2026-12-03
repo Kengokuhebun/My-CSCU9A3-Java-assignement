@@ -4,8 +4,7 @@ import java.util.List;
 import static org.junit.jupiter.api.Assertions.*;
 
 /**
- * Add your own focused tests here (or create additional test classes).
- * The examples below cover Tasks 1–3 and leave a placeholder for Task 5.
+ * Focused JUnit 5 tests for the festival scheduling assignment.
  */
 public class StudentTests {
 
@@ -93,6 +92,46 @@ public class StudentTests {
         assertFalse(checker.hasClash(backToBackBefore, List.of(existing)));
         assertFalse(checker.hasClash(backToBackAfter, List.of(existing)));
         assertFalse(checker.hasClash(existing, List.of(existing)));
+    }
+
+    @Test
+    void bfsFindsShortestEdgePathAndDfsFindsValidPath() {
+        SiteGraph graph = new SiteGraph();
+        graph.addPath("Start", "A");
+        graph.addPath("A", "Goal");
+        graph.addPath("Start", "B");
+        graph.addPath("B", "C");
+        graph.addPath("C", "Goal");
+
+        SearchResult bfs = graph.breadthFirstSearch("Start", "Goal");
+        SearchResult dfs = graph.depthFirstSearch("Start", "Goal");
+
+        assertTrue(bfs.found());
+        assertEquals(2, bfs.routeLengthInEdges());
+        assertEquals("Start", bfs.route().getFirst());
+        assertEquals("Goal", bfs.route().getLast());
+
+        assertTrue(dfs.found());
+        assertEquals("Start", dfs.route().getFirst());
+        assertEquals("Goal", dfs.route().getLast());
+    }
+
+    @Test
+    void disconnectedLocationsReturnNotFoundAndInvalidLocationThrows() {
+        SiteGraph graph = new SiteGraph();
+        graph.addPath("A", "B");
+        graph.addLocation("Isolated");
+
+        SearchResult bfs = graph.breadthFirstSearch("A", "Isolated");
+        SearchResult dfs = graph.depthFirstSearch("A", "Isolated");
+
+        assertFalse(bfs.found());
+        assertEquals(-1, bfs.routeLengthInEdges());
+        assertFalse(dfs.found());
+        assertEquals(-1, dfs.routeLengthInEdges());
+
+        assertThrows(IllegalArgumentException.class,
+                () -> graph.breadthFirstSearch("Unknown", "A"));
     }
 
     @Test
