@@ -14,8 +14,10 @@ public final class FestivalSorter {
     }
 
     private static void quickSort(List<FestivalEvent> events, int low, int high) {
-        // TODO Task 5: recursive quicksort implementation.
-        // The supplied partition() method below may be used as part of your solution.
+        if (low >= high) return;
+        int pivotIndex = partition(events, low, high);
+        quickSort(events, low, pivotIndex - 1);
+        quickSort(events, pivotIndex + 1, high);
     }
 
     private static int partition(List<FestivalEvent> events, int low, int high) {
@@ -43,8 +45,13 @@ public final class FestivalSorter {
      * 3. if still equal, title alphabetically, ignoring case
      */
     static int compareEvents(FestivalEvent a, FestivalEvent b) {
-        // TODO Task 5: implement the three-level comparison rule.
-        return 0;
+        int c = a.getStartTime().compareTo(b.getStartTime());
+        if (c != 0) return c;
+
+        c = Integer.compare(b.getExpectedAudience(), a.getExpectedAudience());
+        if (c != 0) return c;
+
+        return a.getTitle().compareToIgnoreCase(b.getTitle());
     }
 
     private static void swap(List<FestivalEvent> events, int i, int j) {

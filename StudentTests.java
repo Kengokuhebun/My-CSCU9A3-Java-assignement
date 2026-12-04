@@ -1,5 +1,6 @@
 import org.junit.jupiter.api.Test;
 import java.time.LocalDateTime;
+import java.util.ArrayList;
 import java.util.List;
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -135,8 +136,18 @@ public class StudentTests {
     }
 
     @Test
-    void sortingTestsToComplete() {
-        // TODO Task 5: test normal ordering and ties in start time/audience/title.
-        assertTrue(true);
+    void quickSortOrdersByStartTimeAudienceDescThenTitleIgnoreCase() {
+        LocalDateTime t12 = LocalDateTime.of(2026, 7, 18, 12, 0);
+        LocalDateTime t10 = LocalDateTime.of(2026, 7, 18, 10, 0);
+
+        FestivalEvent later = new Performance("1", "Later Act", t12, 60, 900, "Main", "A");
+        FestivalEvent tieAudienceZ = new Workshop("2", "zebra workshop", t10, 45, 200, "Room 1", "B");
+        FestivalEvent tieAudienceA = new Performance("3", "Alpha Set", t10, 60, 200, "Stage 2", "C");
+        FestivalEvent highestAudience = new Performance("4", "Headliner", t10, 90, 500, "Main", "D");
+
+        List<FestivalEvent> events = new ArrayList<>(List.of(later, tieAudienceZ, tieAudienceA, highestAudience));
+        FestivalSorter.quickSort(events);
+
+        assertEquals(List.of(highestAudience, tieAudienceA, tieAudienceZ, later), events);
     }
 }
