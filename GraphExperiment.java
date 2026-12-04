@@ -5,7 +5,7 @@ public class GraphExperiment {
         investigate("Graph B", GraphData.graphB(), "Entrance", "Workshop", true);
 
         // Replace 12345L with your 7-digit student ID number!
-        long seed = 12345L;
+        long seed = 3520872;
         SiteGraph generated = GraphData.generatedGraph(seed);
         investigate("Generated graph (seed " + seed + ")", generated, "L0", "L17", true);
     }

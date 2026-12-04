@@ -4,11 +4,11 @@ import java.util.List;
 public class TreeExperiment {
     public static void main(String[] args) {
         List<FestivalEvent> chrono = EventData.chronological();
-        FestivalEvent firstEvent = chrono.getFirst();
-        FestivalEvent middleEvent = chrono.get(chrono.size() / 2);
-        FestivalEvent lastEvent = chrono.getLast();
-        LocalDateTime missingTime = firstEvent.getStartTime().minusHours(3);
-        String missingTitle = "Nonexistent Event";
+        FestivalEvent firstEvent = chrono.getFirst();                 // Amber Sky 10:00
+        FestivalEvent middleEvent = chrono.get(chrono.size() / 2);    // Harbour 13:30
+        FestivalEvent lastEvent = chrono.getLast();                   // Open Water 17:00
+        LocalDateTime missingTime = lastEvent.getStartTime().toLocalDate().atTime(17, 15);
+        String missingTitle = "Not Scheduled";
 
         runExperiment("Ordering A - chronological", chrono,
                 firstEvent, middleEvent, lastEvent, missingTime, missingTitle);
@@ -56,7 +56,7 @@ public class TreeExperiment {
                 tree.find(middleEvent.getStartTime(), middleEvent.getTitle()));
         printSearch("Last event (" + lastEvent.getTitle() + ")",
                 tree.find(lastEvent.getStartTime(), lastEvent.getTitle()));
-        printSearch("Missing event (" + missingTitle + ")",
+        printSearch("Missing event (" + missingTime.toLocalTime() + " \"" + missingTitle + "\")",
                 tree.find(missingTime, missingTitle));
     }
 
