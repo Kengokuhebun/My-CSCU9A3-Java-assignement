@@ -1,7 +1,17 @@
 import java.util.List;
 
 public final class FestivalSorter {
+    private static long comparisonCount = 0;
+
     private FestivalSorter() { }
+
+    public static void resetComparisonCount() {
+        comparisonCount = 0;
+    }
+
+    public static long getComparisonCount() {
+        return comparisonCount;
+    }
 
     /**
      * Task 5: sort in festival display order using recursive quicksort.
@@ -9,6 +19,7 @@ public final class FestivalSorter {
      */
     public static void quickSort(List<FestivalEvent> events) {
         if (events == null) throw new IllegalArgumentException("events cannot be null");
+        resetComparisonCount();
         if (events.size() < 2) return;
         quickSort(events, 0, events.size() - 1);
     }
@@ -45,6 +56,7 @@ public final class FestivalSorter {
      * 3. if still equal, title alphabetically, ignoring case
      */
     static int compareEvents(FestivalEvent a, FestivalEvent b) {
+        comparisonCount++;
         int c = a.getStartTime().compareTo(b.getStartTime());
         if (c != 0) return c;
 

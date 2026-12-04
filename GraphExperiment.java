@@ -4,31 +4,31 @@ public class GraphExperiment {
         investigate("Graph B", GraphData.graphB(), "Entrance", "Acoustic Stage", true);
         investigate("Graph B", GraphData.graphB(), "Entrance", "Workshop", true);
 
-        // Replace this with your student ID number specified in the assessment instructions.
-        long seed = 3520872;
+        // Replace 12345L with your 7-digit student ID number!
+        long seed = 12345L;
         SiteGraph generated = GraphData.generatedGraph(seed);
         investigate("Generated graph (seed " + seed + ")", generated, "L0", "L17", true);
     }
 
     private static void investigate(String name, SiteGraph graph,
                                     String start, String goal, boolean visualise) {
-        SiteGraph.SearchStats bfsStats = graph.breadthFirstSearchStats(start, goal);
-        SiteGraph.SearchStats dfsStats = graph.depthFirstSearchStats(start, goal);
+        SearchResult bfs = graph.breadthFirstSearch(start, goal);
+        SearchResult dfs = graph.depthFirstSearch(start, goal);
         String label = name + ": " + start + " -> " + goal;
 
         System.out.printf("%n%s%n", label);
-        print("BFS", bfsStats.result(), bfsStats.maxFrontierSize());
-        print("DFS", dfsStats.result(), dfsStats.maxFrontierSize());
+        print("BFS", bfs);
+        print("DFS", dfs);
 
         if (visualise) {
-            GraphVisualiser.show(graph, bfsStats.result(), label + " - BFS");
-            GraphVisualiser.show(graph, dfsStats.result(), label + " - DFS");
+            GraphVisualiser.show(graph, bfs, label + " - BFS");
+            GraphVisualiser.show(graph, dfs, label + " - DFS");
         }
     }
 
-    private static void print(String algorithm, SearchResult result, int maxFrontierSize) {
-        System.out.printf("%-4s route=%s, edges=%d, vertices visited=%d, max frontier=%d%n",
-                algorithm, result.route(), result.routeLengthInEdges(),
-                result.verticesVisited(), maxFrontierSize);
+    private static void print(String algorithm, SearchResult result) {
+        System.out.printf("%-4s found=%b, route=%s, edges=%d, vertices visited=%d, max frontier=%d%n",
+                algorithm, result.found(), result.route(), result.routeLengthInEdges(),
+                result.verticesVisited(), result.maxFrontier());
     }
 }
